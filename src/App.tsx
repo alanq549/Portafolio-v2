@@ -9,7 +9,7 @@ import Footer from './components/ui/Footer';
 
 function App() {
   return (
-    <main className="bg-obsidian min-h-screen text-white selection:bg-neonPurple selection:text-white overflow-x-hidden">
+    <main className="min-h-screen text-white selection:bg-neonPurple selection:text-white overflow-x-hidden">
       <Scene3D />
       <Hero />
       <BentoGrid />

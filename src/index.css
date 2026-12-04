@@ -1,6 +1,77 @@
 @import "tailwindcss";
 
-body {
-  @apply bg-gray-900 text-white font-sans;
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #050505;
+  --color-charcoal: #0a0a0a;
+  --color-neonPurple: #7B2CBF;
+  --color-neonCyan: #00F0FF;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-[#050505] text-white font-sans antialiased;
+}
+
+@keyframes orbit-cw {
+  0% {
+    transform: rotate(var(--orbit-start, 0deg))
+      translateX(var(--orbit-radius, 220px))
+      rotate(calc(-1 * var(--orbit-start, 0deg)));
+  }
+  100% {
+    transform: rotate(calc(var(--orbit-start, 0deg) + 360deg))
+      translateX(var(--orbit-radius, 220px))
+      rotate(calc(-1 * (var(--orbit-start, 0deg) + 360deg)));
+  }
+}
+
+@keyframes orbit-ccw {
+  0% {
+    transform: rotate(var(--orbit-start, 0deg))
+      translateX(var(--orbit-radius, 280px))
+      rotate(calc(-1 * var(--orbit-start, 0deg)));
+  }
+  100% {
+    transform: rotate(calc(var(--orbit-start, 0deg) - 360deg))
+      translateX(var(--orbit-radius, 280px))
+      rotate(calc(-1 * (var(--orbit-start, 0deg) - 360deg)));
+  }
+}
+
+.orbit-item-cw {
+  animation: orbit-cw var(--orbit-duration, 30s) linear infinite;
+  will-change: transform;
+}
+
+.orbit-item-ccw {
+  animation: orbit-ccw var(--orbit-duration, 42s) linear infinite;
+  will-change: transform;
+}
+
+.orbit-stage:hover .orbit-item-cw,
+.orbit-stage:hover .orbit-item-ccw,
+.orbit-stage:focus-within .orbit-item-cw,
+.orbit-stage:focus-within .orbit-item-ccw {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .orbit-item-cw,
+  .orbit-item-ccw {
+    animation: none;
+    transform: rotate(var(--orbit-start, 0deg))
+      translateX(var(--orbit-radius, 220px))
+      rotate(calc(-1 * var(--orbit-start, 0deg)));
+  }
+}
