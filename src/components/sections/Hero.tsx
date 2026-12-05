@@ -1,267 +1,371 @@
 import React, { useState } from "react";
-import { motion } from "framer-motion";
-import { ArrowDown, Terminal, Cpu, Network } from "lucide-react";
-import ContactModal from "../ui/ContactModal"; // Asegura la ruta correcta
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowDown,
+  ArrowRight,
+  Check,
+  Command,
+  Copy,
+  Download,
+  Github,
+  Linkedin,
+  Layers,
+  Server,
+  User,
+} from "lucide-react";
+import SpotlightCard from "../ui/SpotlightCard";
 
-// Variantes de animación para secuenciar elementos
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.3,
-    },
-  },
-};
+interface HeroProps {
+  onOpenContact: () => void;
+  onOpenCommandPalette: () => void;
+}
 
-const itemVariants = {
-  hidden: { x: -20, opacity: 0 },
-  visible: {
-    x: 0,
-    opacity: 1,
-    transition: { duration: 0.5 },
-  },
-};
+type CardTab = "perfil" | "enfoque" | "accesos";
 
-const Hero: React.FC = () => {
-  const [contactOpen, setContactOpen] = useState(false);
+const Hero: React.FC<HeroProps> = ({
+  onOpenContact,
+  onOpenCommandPalette,
+}) => {
+  const [activeTab, setActiveTab] = useState<CardTab>("perfil");
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const shouldReduceMotion = useReducedMotion();
+
+  const handleCopyEmail = () => {
+    navigator.clipboard.writeText("quintannaalan@gmail.com");
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
+  };
+
+  const scrollToProjects = () => {
+    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <section className="relative min-h-screen flex items-center px-6 pt-20 overflow-hidden">
-      {/* Elementos decorativos de fondo (Grid tenue) */}
-      <div className="absolute inset-0 pointer-events-none z-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]" />
+    <section
+      id="hero"
+      className="relative min-h-screen flex items-center px-4 sm:px-6 py-20 overflow-hidden"
+    >
+      {/* Cuadrícula arquitectónica sutil con máscara radial (misma firma visual que Proyectos) */}
+      <div
+        aria-hidden="true"
+        style={{
+          maskImage:
+            "radial-gradient(ellipse 75% 70% at 35% 45%, rgba(0,0,0,0.85) 20%, transparent 80%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 75% 70% at 35% 45%, rgba(0,0,0,0.85) 20%, transparent 80%)",
+        }}
+        className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:32px_32px]"
+      />
 
-      {/* Contenedor Principal: Ahora es un GRID */}
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 relative z-10">
-        {/* Columna Izquierda: Contenido (Ocupa 7 columnas de 12) */}
-        <motion.div
-          className="lg:col-span-7 flex flex-col justify-center text-left"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-        >
-          {/* Badge Tech */}
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+        {/* COLUMNA IZQUIERDA (7 cols): Tipografía Editorial Limpia */}
+        <div className="lg:col-span-7 flex flex-col justify-center text-left">
+          {/* Kicker editorial sin puntos parpadeantes ni píldoras */}
           <motion.div
-            variants={itemVariants}
-            className="mb-6 flex items-center gap-2"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-5 flex flex-wrap items-center gap-2.5 text-xs font-mono text-slate-300"
           >
-            <span className="relative flex h-3 w-3">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+            <span className="text-[#00F0FF]">Disponible para colaborar</span>
+            <span className="text-slate-600" aria-hidden="true">
+              ·
             </span>
-            <span className="text-[#00F0FF] font-mono text-xs tracking-widest uppercase bg-[#00F0FF]/10 px-3 py-1 rounded-full border border-[#00F0FF]/20">
-              System Online v2.0
+            <span className="text-slate-400">México (CST)</span>
+            <span className="text-slate-600" aria-hidden="true">
+              ·
             </span>
+            <span className="text-slate-400">Remoto / Híbrido</span>
           </motion.div>
 
-          {/* Título */}
           <motion.h1
-            variants={itemVariants}
-            className="text-5xl md:text-7xl font-display font-bold leading-tight mb-6 text-white"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.48, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            className="text-[clamp(2.5rem,5.4vw,4.5rem)] font-display font-extrabold leading-[1.06] tracking-tight mb-6 text-white text-balance"
           >
-            Hola, soy <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00F0FF] to-[#7B2CBF]">
+            Hola, soy{" "}
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00F0FF] via-[#60A5FA] to-[#8B5CF6]">
               Alan Quintana
             </span>
           </motion.h1>
 
-          {/* Subtítulo / Rol */}
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center gap-4 mb-8 text-gray-200 font-mono text-sm md:text-base"
+          {/* Roles como tipografía limpia con separadores */}
+          <motion.p
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="font-mono text-sm sm:text-base text-slate-200 mb-7 flex flex-wrap items-center gap-x-3 gap-y-1"
           >
-            <div className="flex items-center gap-2">
-              <Terminal size={18} className="text-[#00F0FF]" />
-              <span>Full Stack Dev</span>
-            </div>
-            <span className="text-gray-200">|</span>
-            <div className="flex items-center gap-2">
-              <Cpu size={18} className="text-[#00F0FF]" />
-              <span>AI Integrator</span>
-            </div>
-            <span className="text-gray-200">|</span>
-            <div className="flex items-center gap-2">
-              <Network size={18} className="text-[#00F0FF]" />
-              <span>Linux Enthusiast</span>
-            </div>
-          </motion.div>
+            <span>Full Stack Developer</span>
+            <span className="text-[#00F0FF]" aria-hidden="true">
+              /
+            </span>
+            <span>AI Integrator</span>
+            <span className="text-[#8B5CF6]" aria-hidden="true">
+              /
+            </span>
+            <span>Linux & Cloud</span>
+          </motion.p>
 
-          {/* Descripción (Con borde lateral para estilo "Quote") */}
           <motion.div
-            variants={itemVariants}
-            className="border-l-2 border-[#00F0FF]/30 pl-6 mb-10"
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="space-y-4 max-w-2xl mb-9"
           >
-            <p className="text-lg text-gray-200/90 leading-relaxed max-w-2xl">
-              Experiencias de desarrollo de software con enfoque en
-              arquitecturas modernas y sólidas. Trabajo en todo el stack para
-              construir sistemas que no solo funcionan bien hoy, sino que están
-              preparados para crecer sin fricción.
+            <p className="text-base sm:text-lg text-slate-200/90 leading-relaxed">
+              Desarrollo software full-stack con enfoque en arquitecturas sólidas,
+              interfaces interactivas claras y sistemas preparados para escalar sin
+              fricción.
             </p>
-            <p className="text-lg text-gray-300 leading-relaxed max-w-2xl mt-4 font-light">
-              Desde la administración de servidores Linux hasta interfaces
-              claras y eficientes; mi objetivo es transformar ideas complejas en
-              productos digitales estables y mantenibles.
+            <p className="text-sm sm:text-base text-slate-400 leading-relaxed">
+              Desde servidores Linux y despliegue contenerizado en la nube hasta
+              experiencias web modernas en React y Three.js.
             </p>
           </motion.div>
 
-          {/* Botones alineados a la izquierda */}
-          <motion.div variants={itemVariants} className="flex flex-wrap gap-4">
+          {/* Acciones Primarias + Acceso Rápido ⌘K */}
+          <motion.div
+            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="flex flex-wrap items-center gap-3.5"
+          >
             <button
-              onClick={() => {
-                document
-                  .getElementById("projects")
-                  ?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="px-8 py-3 bg-[#7B2CBF] hover:bg-[#8d3ac9] text-white font-bold rounded-lg 
-             transition-all hover:scale-105 hover:shadow-[0_0_20px_rgba(123,44,191,0.5)]
-             flex items-center gap-2 group"
+              type="button"
+              onClick={scrollToProjects}
+              className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#6D28D9] hover:brightness-110 text-white font-semibold text-sm shadow-[0_12px_30px_-8px_rgba(124,58,237,0.55)] transition-all cursor-pointer whitespace-nowrap"
             >
-              Ver Proyectos
-              <span className="group-hover:translate-x-1 transition-transform">
-                →
-              </span>
+              Explorar Proyectos
+              <ArrowRight
+                size={16}
+                className="transition-transform duration-200 group-hover:translate-x-1"
+              />
             </button>
 
             <button
-              onClick={() => setContactOpen(true)}
-              className="px-8 py-3 border border-white/20 hover:bg-white/5 text-white font-medium rounded-lg 
-                         transition-all hover:border-[#00F0FF]/50 hover:text-[#00F0FF]"
+              type="button"
+              onClick={onOpenContact}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/15 hover:border-[#00F0FF]/50 text-slate-100 hover:text-white font-medium text-sm transition-all cursor-pointer whitespace-nowrap"
             >
-              Contactar
+              Contacto Rápido
             </button>
-          </motion.div>
 
-          {/* Footer Tech Stats */}
-          <motion.div
-            variants={itemVariants}
-            className="mt-12 pt-6 border-t border-white/5 flex gap-8 text-xs font-mono text-gray-500"
-          >
-            <div>
-              <span className="block text-gray-700 uppercase">
-                Disponibilidad
-              </span>
-              <span className="text-[#00F0FF]">Abierto a trabajar</span>
-            </div>
-          </motion.div>
-        </motion.div>
-
-        {/* Columna Derecha: Widgets Holográficos de Datos (Escalado) */}
-        <div className="lg:col-span-5 hidden lg:block pointer-events-none relative h-[500px]">
-          {/* 1. Aquí se ve el FloatingShape del fondo */}
-
-          {/* 2. Módulos de data flotantes (Descentralizados y Expandidos) */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.5, staggerChildren: 0.3 }}
-            className="absolute inset-0 p-10"
-          >
-            {/* --- MÓDULO 1: Superior Derecho (System Status Extendido) --- */}
-            <motion.div
-              initial={{ x: 50, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              className="absolute top-4 right-4 w-52 p-4 
-                                border border-[#00F0FF]/40 bg-black/40 backdrop-blur-md 
-                                font-mono text-xs shadow-[0_0_20px_rgba(0,240,255,0.2)]"
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              className="hidden sm:inline-flex items-center gap-2 px-3.5 py-3 rounded-xl text-xs font-mono text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer whitespace-nowrap"
             >
-              <p className="uppercase text-[#00F0FF] border-b border-[#00F0FF]/20 pb-1 mb-2">
-                <span className="text-white font-bold">// HOST:</span>{" "}
-                ALAN-DEV-UNIT
-              </p>
-              <div className="flex justify-between mt-1 text-gray-300">
-                <span>CPU Load:</span>
-                <span className="text-yellow-400">48%</span>
-              </div>
-              <div className="flex justify-between text-gray-300">
-                <span>Memory:</span>
-                <span className="text-green-400">12.4GB</span>
-              </div>
-              <div className="flex justify-between text-gray-300">
-                <span>Ping Lat.:</span>
-                <span className="text-green-400">~8ms</span>
-              </div>
-            </motion.div>
-
-            {/* --- MÓDULO 2: Central (AI Processing/Log) --- */}
-            {/* Este módulo es grande y cruza el centro, dando más peso visual */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 2.1 }}
-              className="absolute top-1/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-xs p-4 
-                                border-2 border-[#7B2CBF]/50 bg-black/50 backdrop-blur-sm 
-                                font-mono text-xs shadow-[0_0_20px_rgba(123,44,191,0.3)]"
-            >
-              <p className="text-[#7B2CBF] border-b border-[#7B2CBF]/20 pb-1 mb-2">
-                &gt; [AI_LOG] Neural Sequence
-              </p>
-              <div className="space-y-1 text-gray-400 text-[10px] h-16 overflow-hidden">
-                <p className="text-white">&gt; Compiling modules...</p>
-                <p className="text-green-400">...Module-22.js loaded</p>
-                <p className="text-yellow-400">
-                  ...Warning: Low priority task [0x4D]
-                </p>
-                <p className="text-[#00F0FF] animate-pulse">
-                  ...ACCESS GRANTED
-                </p>
-              </div>
-            </motion.div>
-
-            {/* --- MÓDULO 3: Inferior Izquierdo (Status Bar) --- */}
-            <motion.div
-              initial={{ x: -50, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              transition={{ delay: 2.4 }}
-              className="absolute bottom-4 left-4 w-64 p-3 
-                                border border-[#7B2CBF]/40 bg-black/40 backdrop-blur-md 
-                                text-left text-xs font-mono"
-            >
-              <div className="flex justify-between items-center">
-                <p className="text-[#00F0FF]">
-                  <span className="text-white/80 mr-2">STATE:</span> OPTIMIZED
-                </p>
-                <div className="flex items-center gap-1">
-                  <div className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_5px_#22c55e]" />
-                  <span className="text-green-500">READY</span>
-                </div>
-              </div>
-            </motion.div>
-
-            {/* --- LÍNEAS DECORATIVAS FINAS DE CONEXIÓN --- */}
-
-            {/* Línea conectando Módulo 1 y 2 (Cian) */}
-            <motion.div
-              initial={{ scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ delay: 2.7, duration: 0.6 }}
-              className="absolute top-[180px] right-[100px] w-px h-16 origin-top bg-[#00F0FF]/50"
-            />
-
-            {/* Línea conectando Módulo 2 y 3 (Púrpura) */}
-            <motion.div
-              initial={{ scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ delay: 2.9, duration: 0.6 }}
-              className="absolute bottom-[100px] left-[100px] w-20 h-px origin-left bg-[#7B2CBF]/50"
-            />
+              <Command size={13} className="text-[#00F0FF]" />
+              <span>K · Navegación rápida</span>
+            </button>
           </motion.div>
         </div>
-      </div>
-      {/* Indicador de Scroll (Posicionado abajo al centro) */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1, y: [0, 10, 0] }}
-        transition={{ delay: 1, duration: 2, repeat: Infinity }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-gray-500 flex flex-col items-center gap-2"
-      >
-        <span className="text-[10px] font-mono uppercase tracking-widest">
-          Scroll
-        </span>
-        <ArrowDown size={16} />
-      </motion.div>
 
-      <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
+        {/* COLUMNA DERECHA (5 cols): Espacio libre arriba para lucir el 3D + 1 Tarjeta Interactiva Real */}
+        <motion.div
+          initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          className="lg:col-span-5 flex flex-col justify-end lg:pt-48"
+        >
+          <SpotlightCard
+            spotlightColor="rgba(0, 240, 255, 0.16)"
+            borderGlowColor="rgba(139, 92, 246, 0.7)"
+            innerClassName="p-5 sm:p-6 bg-[#07080F]/70"
+          >
+            {/* Tabs reales dentro de la tarjeta interactiva */}
+            <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-white/[0.08]">
+              <div
+                role="tablist"
+                aria-label="Resumen interactivo de perfil"
+                className="flex items-center gap-1 p-1 rounded-xl bg-white/[0.03] border border-white/[0.07]"
+              >
+                {[
+                  { id: "perfil" as const, label: "Perfil", icon: User },
+                  { id: "enfoque" as const, label: "Enfoque", icon: Layers },
+                  { id: "accesos" as const, label: "CV & Redes", icon: Server },
+                ].map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? "bg-white/12 text-white"
+                          : "text-slate-400 hover:text-slate-200"
+                      }`}
+                    >
+                      <Icon size={12} className={active ? "text-[#00F0FF]" : ""} />
+                      <span>{tab.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Contenido real de cada pestaña con transición fluida */}
+            <AnimatePresence mode="wait">
+              {activeTab === "perfil" && (
+                <motion.div
+                  key="perfil"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="space-y-4"
+                >
+                  <div>
+                    <p className="font-mono text-[11px] text-[#00F0FF] mb-1">
+                      Ingeniería de Producto & Sistemas
+                    </p>
+                    <h2 className="text-lg font-display font-bold text-white">
+                      Construcción Full-Stack de principio a fin
+                    </h2>
+                  </div>
+                  <p className="text-sm text-slate-300 leading-relaxed">
+                    Combino diseño de interfaces fluidas en React/TypeScript con
+                    arquitecturas backend resilientes, bases de datos híbridas y
+                    despliegue en contenedores Linux.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-400 pt-2 border-t border-white/[0.06]">
+                    <span>4 Sistemas en vivo</span>
+                    <span aria-hidden="true">·</span>
+                    <span>React · Node.js · AWS · Docker</span>
+                  </div>
+                </motion.div>
+              )}
+
+              {activeTab === "enfoque" && (
+                <motion.div
+                  key="enfoque"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="space-y-3"
+                >
+                  <p className="font-mono text-[11px] text-[#8B5CF6]">
+                    Arquitectura & Flujo de Trabajo
+                  </p>
+                  <ul className="space-y-2.5 text-sm text-slate-300">
+                    <li className="flex items-start gap-2">
+                      <span className="text-[#00F0FF] font-mono">01.</span>
+                      <span>
+                        Frontend reactivo, animaciones GPU y visualización 3D con Three.js.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-[#00F0FF] font-mono">02.</span>
+                      <span>
+                        APIs seguras, autenticación por roles y persistencia MySQL/PostgreSQL.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <span className="text-[#00F0FF] font-mono">03.</span>
+                      <span>
+                        Contenerización Docker, proxy inverso Nginx y CI/CD en nube.
+                      </span>
+                    </li>
+                  </ul>
+                </motion.div>
+              )}
+
+              {activeTab === "accesos" && (
+                <motion.div
+                  key="accesos"
+                  initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  className="space-y-3"
+                >
+                  <p className="font-mono text-[11px] text-[#00F0FF]">
+                    Recursos Directos
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <a
+                      href="/CV_Alan_Quintana.pdf"
+                      download="CV_Alan_Quintana.pdf"
+                      className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-white transition-colors"
+                    >
+                      <Download size={14} className="text-[#00F0FF]" />
+                      Descargar CV
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-white transition-colors cursor-pointer"
+                    >
+                      {copiedEmail ? (
+                        <>
+                          <Check size={14} className="text-emerald-400" />
+                          Correo copiado
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} className="text-[#8B5CF6]" />
+                          Copiar Correo
+                        </>
+                      )}
+                    </button>
+
+                    <a
+                      href="https://github.com/alanq549"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs text-slate-200 transition-colors"
+                    >
+                      <Github size={14} />
+                      GitHub
+                    </a>
+
+                    <a
+                      href="https://www.linkedin.com/in/quintana-alan/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs text-slate-200 transition-colors"
+                    >
+                      <Linkedin size={14} />
+                      LinkedIn
+                    </a>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </SpotlightCard>
+        </motion.div>
+      </div>
+
+      {/* Indicador funcional de scroll alineado a la izquierda para dejar libre el centro 3D */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-6 z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex justify-start">
+          <button
+            type="button"
+            onClick={scrollToProjects}
+            aria-label="Desplazar hacia Proyectos"
+            className="pointer-events-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.04] transition-colors cursor-pointer"
+          >
+            <motion.span
+              animate={shouldReduceMotion ? undefined : { y: [0, 4, 0] }}
+              transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+              className="inline-flex"
+            >
+              <ArrowDown size={14} className="text-[#00F0FF]" />
+            </motion.span>
+            <span className="text-[11px] font-mono uppercase tracking-widest">
+              Explorar proyectos
+            </span>
+          </button>
+        </div>
+      </div>
     </section>
   );
 };
