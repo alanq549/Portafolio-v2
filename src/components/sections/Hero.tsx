@@ -43,7 +43,7 @@ const Hero: React.FC<HeroProps> = ({
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex items-center px-4 sm:px-6 py-20 overflow-hidden"
+      className="relative min-h-screen flex items-center px-4 sm:px-6 py-14 lg:py-16 overflow-hidden"
     >
       {/* Cuadrícula arquitectónica sutil con máscara radial (misma firma visual que Proyectos) */}
       <div
@@ -57,7 +57,7 @@ const Hero: React.FC<HeroProps> = ({
         className="pointer-events-none absolute inset-0 z-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:32px_32px]"
       />
 
-      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+      <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
         {/* COLUMNA IZQUIERDA (7 cols): Tipografía Editorial Limpia */}
         <div className="lg:col-span-7 flex flex-col justify-center text-left">
           {/* Kicker editorial sin puntos parpadeantes ni píldoras */}
@@ -163,20 +163,20 @@ const Hero: React.FC<HeroProps> = ({
           </motion.div>
         </div>
 
-        {/* COLUMNA DERECHA (5 cols): Espacio libre arriba para lucir el 3D + 1 Tarjeta Interactiva Real */}
+        {/* COLUMNA DERECHA (5 cols): Escenario superior despejado para el Búho 3D + Tarjeta compacta abajo */}
         <motion.div
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          className="lg:col-span-5 flex flex-col justify-end lg:pt-48"
+          className="lg:col-span-5 flex flex-col justify-end pt-2 lg:pt-[260px]"
         >
           <SpotlightCard
             spotlightColor="rgba(0, 240, 255, 0.16)"
             borderGlowColor="rgba(139, 92, 246, 0.7)"
-            innerClassName="p-5 sm:p-6 bg-[#07080F]/70"
+            innerClassName="p-4 sm:p-5 bg-[#060811]/60 backdrop-blur-xl"
           >
             {/* Tabs reales dentro de la tarjeta interactiva */}
-            <div className="flex items-center justify-between gap-2 pb-4 mb-4 border-b border-white/[0.08]">
+            <div className="flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-white/[0.08]">
               <div
                 role="tablist"
                 aria-label="Resumen interactivo de perfil"

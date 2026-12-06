@@ -38,12 +38,19 @@ const CHAPTER_LIGHTS = [
   new Color("#00F0FF"),
 ];
 
-const NODE_COUNT = 68;
-const MAX_CONNECT_DIST = 2.75;
+const NODE_COUNT = 62;
+const MAX_CONNECT_DIST = 2.65;
 const _livePositions = new Float32Array(NODE_COUNT * 3);
+
+interface ChapterAnchors {
+  projects: number;
+  stack: number;
+  contact: number;
+}
 
 interface SceneRefs {
   scrollProgress: React.MutableRefObject<number>;
+  anchors: React.MutableRefObject<ChapterAnchors>;
   mouse: React.MutableRefObject<{ x: number; y: number }>;
   reducedMotion: React.MutableRefObject<boolean>;
 }
@@ -118,7 +125,7 @@ function createCrestGeometry(side: 1 | -1): ExtrudeGeometry {
 /**
  * Búho Cibernético 3D Low-Poly / FUI con facetas de obsidiana, aristas iluminadas y mirada interactiva
  */
-function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
+function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRefs) {
   const rootRef = useRef<Group>(null!);
   const bodyRef = useRef<Group>(null!);
   const headRef = useRef<Group>(null!);
@@ -256,39 +263,79 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
     };
   }, [geometries]);
 
-  useFrame(({ clock, camera }, delta) => {
+  useFrame(({ clock, camera, size }, delta) => {
     if (!rootRef.current) return;
 
     const p = scrollProgress.current;
+    const { projects: pProjects, stack: pStack, contact: pContact } = anchors.current;
     const mx = mouse.current.x;
     const my = mouse.current.y;
     const dt = Math.min(delta, 0.05);
     const t = clock.getElapsedTime();
+    const isDesktop = size.width >= 1024;
 
-    // Coreografía limpia a lo largo de los capítulos sin estorbar títulos clave
-    const targetX =
-      p < 0.32
-        ? MathUtils.lerp(1.55, -1.35, p / 0.32)
-        : p < 0.68
-          ? MathUtils.lerp(-1.35, -1.45, (p - 0.32) / 0.36)
-          : MathUtils.lerp(-1.45, 1.5, (p - 0.68) / 0.32);
+    const idleFloat = reducedMotion.current ? 0 : Math.sin(t * 1.15) * 0.045;
 
-    const idleFloat = reducedMotion.current ? 0 : Math.sin(t * 1.15) * 0.06;
-    const targetY = -0.04 + idleFloat + Math.sin(p * Math.PI * 2) * 0.1;
-    const targetZ =
-      p < 0.2 ? 0.1 : MathUtils.lerp(0.1, -1.35, Math.min((p - 0.2) / 0.35, 1));
-    const targetScaleVal =
-      p < 0.2 ? 0.94 : MathUtils.lerp(0.94, 0.72, Math.min((p - 0.2) / 0.35, 1));
+    let targetX = 0;
+    let targetY = 0.85;
+    let targetZ = -1.8;
+    let targetScaleVal = 0.56;
+    let targetEdgeOpacity = 0.3;
+    let baseFacing = 0;
+
+    if (isDesktop) {
+      if (p <= pProjects) {
+        const u = MathUtils.smoothstep(p / Math.max(pProjects, 0.01), 0, 1);
+        targetX = MathUtils.lerp(1.58, 2.28, u);
+        targetY = MathUtils.lerp(0.76, 1.12, u);
+        targetZ = MathUtils.lerp(0.15, -2.35, u);
+        targetScaleVal = MathUtils.lerp(0.74, 0.52, u);
+        targetEdgeOpacity = MathUtils.lerp(0.62, 0.24, u);
+        baseFacing = MathUtils.lerp(-0.34, -0.45, u);
+      } else if (p <= pStack) {
+        const u = MathUtils.smoothstep(
+          (p - pProjects) / Math.max(pStack - pProjects, 0.01),
+          0,
+          1
+        );
+        targetX = MathUtils.lerp(2.28, -2.2, u);
+        targetY = MathUtils.lerp(1.12, 1.08, u);
+        targetZ = MathUtils.lerp(-2.35, -2.25, u);
+        targetScaleVal = MathUtils.lerp(0.52, 0.54, u);
+        targetEdgeOpacity = MathUtils.lerp(0.24, 0.28, u);
+        baseFacing = MathUtils.lerp(-0.45, 0.4, u);
+      } else {
+        const u = MathUtils.smoothstep(
+          (p - pStack) / Math.max(pContact - pStack, 0.01),
+          0,
+          1
+        );
+        targetX = MathUtils.lerp(-2.2, 1.88, u);
+        targetY = MathUtils.lerp(1.08, 1.08, u);
+        targetZ = MathUtils.lerp(-2.25, -0.65, u);
+        targetScaleVal = MathUtils.lerp(0.54, 0.64, u);
+        targetEdgeOpacity = MathUtils.lerp(0.28, 0.54, u);
+        baseFacing = MathUtils.lerp(0.4, -0.34, u);
+      }
+    } else {
+      // En móvil/tablet se posiciona centrado y más profundo detrás para no invadir texto
+      targetX = 0;
+      targetY = p < pProjects ? 0.92 : 1.05;
+      targetZ = p < pProjects ? -1.7 : -2.5;
+      targetScaleVal = p < pProjects ? 0.58 : 0.46;
+      targetEdgeOpacity = p < pProjects ? 0.34 : 0.2;
+      baseFacing = 0;
+    }
 
     rootRef.current.position.x = MathUtils.damp(
       rootRef.current.position.x,
-      targetX + mx * 0.14,
+      targetX + mx * 0.12,
       4,
       dt
     );
     rootRef.current.position.y = MathUtils.damp(
       rootRef.current.position.y,
-      targetY + my * 0.1,
+      targetY + idleFloat + my * 0.08,
       4,
       dt
     );
@@ -304,7 +351,6 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
 
     // Orientación sutil del cuerpo y seguimiento atento de la cabeza del búho
     if (bodyRef.current) {
-      const baseFacing = p < 0.25 ? -0.32 : p < 0.7 ? 0.34 : -0.3;
       bodyRef.current.rotation.y = MathUtils.damp(
         bodyRef.current.rotation.y,
         baseFacing + mx * 0.18,
@@ -313,7 +359,7 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
       );
       bodyRef.current.rotation.z = MathUtils.damp(
         bodyRef.current.rotation.z,
-        -mx * 0.04,
+        -mx * 0.035,
         3.5,
         dt
       );
@@ -334,7 +380,7 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
       );
       headRef.current.rotation.z = MathUtils.damp(
         headRef.current.rotation.z,
-        -mx * 0.08,
+        -mx * 0.07,
         5,
         dt
       );
@@ -369,11 +415,11 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
     }
 
     // Parallax suave de cámara
-    camera.position.x = MathUtils.damp(camera.position.x, mx * 0.26, 3, dt);
-    camera.position.y = MathUtils.damp(camera.position.y, my * 0.16, 3, dt);
+    camera.position.x = MathUtils.damp(camera.position.x, mx * 0.24, 3, dt);
+    camera.position.y = MathUtils.damp(camera.position.y, my * 0.14, 3, dt);
     camera.lookAt(0, 0, 0);
 
-    // Transición cromática de aristas FUI por capítulo
+    // Transición cromática y opacidad armónica de aristas FUI por capítulo
     if (edgeMatRef.current) {
       const scaled = p * (CHAPTER_EDGE_COLORS.length - 1);
       const idx = Math.min(Math.floor(scaled), CHAPTER_EDGE_COLORS.length - 2);
@@ -382,6 +428,12 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
         .copy(CHAPTER_EDGE_COLORS[idx])
         .lerp(CHAPTER_EDGE_COLORS[idx + 1], frac);
       edgeMatRef.current.color.lerp(_edgeColorTarget, 1 - Math.exp(-3.5 * dt));
+      edgeMatRef.current.opacity = MathUtils.damp(
+        edgeMatRef.current.opacity,
+        targetEdgeOpacity,
+        4,
+        dt
+      );
     }
   });
 
@@ -391,7 +443,7 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
       new LineBasicMaterial({
         color: "#00F0FF",
         transparent: true,
-        opacity: 0.58,
+        opacity: 0.62,
       }),
     []
   );
@@ -404,7 +456,7 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
   }, [edgeLineMaterial]);
 
   return (
-    <group ref={rootRef} position={[1.55, -0.04, 0.1]} scale={[0.94, 0.94, 0.94]}>
+    <group ref={rootRef} position={[1.58, 0.76, 0.15]} scale={[0.74, 0.74, 0.74]}>
       <group ref={bodyRef}>
         {/* TORSO OCTOGONAL DE OBSIDIANA */}
         <mesh geometry={geometries.torso}>
@@ -508,10 +560,10 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
           <group position={[0, 0.14, 0.2]} rotation={[-0.18, 0, 0]}>
             <mesh geometry={geometries.crestRight}>
               <meshStandardMaterial
-                color="#141b33"
-                emissive="#4c1d95"
-                emissiveIntensity={0.35}
-                roughness={0.25}
+                color="#101528"
+                emissive="#3b0764"
+                emissiveIntensity={0.22}
+                roughness={0.24}
                 metalness={0.88}
                 flatShading
               />
@@ -520,10 +572,10 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
 
             <mesh geometry={geometries.crestLeft}>
               <meshStandardMaterial
-                color="#141b33"
-                emissive="#4c1d95"
-                emissiveIntensity={0.35}
-                roughness={0.25}
+                color="#101528"
+                emissive="#3b0764"
+                emissiveIntensity={0.22}
+                roughness={0.24}
                 metalness={0.88}
                 flatShading
               />
@@ -608,7 +660,11 @@ function CyberOwlCore({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
 /**
  * Constelación Neuronal 3D: reemplaza las partículas de polvo por nodos instanciados + enlaces sinápticos vivos
  */
-function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs) {
+function NeuralConstellation({
+  scrollProgress,
+  mouse,
+  reducedMotion,
+}: Pick<SceneRefs, "scrollProgress" | "mouse" | "reducedMotion">) {
   const groupRef = useRef<Group>(null!);
   const instancedRef = useRef<InstancedMesh>(null!);
   const linesRef = useRef<LineSegments>(null!);
@@ -618,7 +674,6 @@ function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs
     const basePositions = new Float32Array(NODE_COUNT * 3);
     const phases = new Float32Array(NODE_COUNT);
 
-    // LCG simple para distribución reproducible sin flicker
     let seed = 4219;
     const rand = () => {
       seed = (seed * 16807) % 2147483647;
@@ -628,14 +683,13 @@ function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs
     for (let i = 0; i < NODE_COUNT; i++) {
       const x = (rand() - 0.5) * 14.5;
       const y = (rand() - 0.5) * 9.5;
-      const z = -1.2 - rand() * 5.2;
+      const z = -1.6 - rand() * 5.4;
       basePositions[i * 3] = x;
       basePositions[i * 3 + 1] = y;
       basePositions[i * 3 + 2] = z;
       phases[i] = rand() * Math.PI * 2;
     }
 
-    // Precalcular pares conectados dentro del umbral de distancia
     const pairIndices: Array<[number, number]> = [];
     for (let i = 0; i < NODE_COUNT; i++) {
       for (let j = i + 1; j < NODE_COUNT; j++) {
@@ -663,7 +717,6 @@ function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs
     return { basePositions, phases, pairIndices, linePositions };
   }, []);
 
-  // Asignar colores y matrices iniciales al InstancedMesh
   useEffect(() => {
     if (!instancedRef.current) return;
     const palette = ["#00F0FF", "#38BDF8", "#8B5CF6"];
@@ -699,7 +752,7 @@ function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs
       );
       groupRef.current.position.x = MathUtils.damp(
         groupRef.current.position.x,
-        -mouse.current.x * 0.3,
+        -mouse.current.x * 0.28,
         3,
         dt
       );
@@ -717,15 +770,15 @@ function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs
 
     for (let i = 0; i < NODE_COUNT; i++) {
       const ph = phases[i];
-      const lx = basePositions[i * 3] + Math.sin(t * 0.38 + ph) * 0.16;
-      const ly = basePositions[i * 3 + 1] + Math.cos(t * 0.32 + ph * 1.3) * 0.16;
+      const lx = basePositions[i * 3] + Math.sin(t * 0.38 + ph) * 0.15;
+      const ly = basePositions[i * 3 + 1] + Math.cos(t * 0.32 + ph * 1.3) * 0.15;
       const lz = basePositions[i * 3 + 2] + Math.sin(t * 0.25 + ph * 0.7) * 0.12;
 
       _livePositions[i * 3] = lx;
       _livePositions[i * 3 + 1] = ly;
       _livePositions[i * 3 + 2] = lz;
 
-      const pulse = 0.85 + 0.3 * Math.sin(t * 1.4 + ph);
+      const pulse = 0.85 + 0.28 * Math.sin(t * 1.4 + ph);
       _dummyObj.position.set(lx, ly, lz);
       _dummyObj.scale.setScalar(pulse);
       _dummyObj.updateMatrix();
@@ -754,8 +807,8 @@ function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs
         args={[undefined, undefined, NODE_COUNT]}
         frustumCulled={false}
       >
-        <icosahedronGeometry args={[0.036, 0]} />
-        <meshBasicMaterial toneMapped={false} transparent opacity={0.78} />
+        <icosahedronGeometry args={[0.032, 0]} />
+        <meshBasicMaterial toneMapped={false} transparent opacity={0.7} />
       </instancedMesh>
 
       <lineSegments ref={linesRef} frustumCulled={false}>
@@ -768,7 +821,7 @@ function NeuralConstellation({ scrollProgress, mouse, reducedMotion }: SceneRefs
         <lineBasicMaterial
           color="#38BDF8"
           transparent
-          opacity={0.14}
+          opacity={0.11}
           depthWrite={false}
         />
       </lineSegments>
@@ -809,6 +862,11 @@ function DynamicRig({
 
 export default function Scene3D() {
   const scrollProgressRef = useRef(0);
+  const anchorsRef = useRef<ChapterAnchors>({
+    projects: 0.24,
+    stack: 0.62,
+    contact: 0.9,
+  });
   const mouseRef = useRef({ x: 0, y: 0 });
   const reducedMotionRef = useRef(false);
 
@@ -817,6 +875,26 @@ export default function Scene3D() {
     reducedMotionRef.current = mediaQuery.matches;
     const handleMotionChange = (e: MediaQueryListEvent) => {
       reducedMotionRef.current = e.matches;
+    };
+
+    const computeAnchors = () => {
+      const maxScroll = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+      const getAnchor = (id: string, fallback: number, offsetRatio: number) => {
+        const el = document.getElementById(id);
+        if (!el) return fallback;
+        return Math.min(
+          Math.max((el.offsetTop - window.innerHeight * offsetRatio) / maxScroll, 0.08),
+          0.98
+        );
+      };
+
+      const projects = getAnchor("projects", 0.24, 0.15);
+      const stack = Math.max(getAnchor("stack", 0.62, 0.15), projects + 0.14);
+      const contact = Math.max(getAnchor("contact", 0.9, 0.2), stack + 0.1);
+      anchorsRef.current = { projects, stack, contact };
     };
 
     const handleScroll = () => {
@@ -833,13 +911,24 @@ export default function Scene3D() {
       mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
     };
 
+    computeAnchors();
     handleScroll();
+
+    const resizeObserver = new ResizeObserver(() => {
+      computeAnchors();
+      handleScroll();
+    });
+    resizeObserver.observe(document.body);
+
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", computeAnchors, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
     mediaQuery.addEventListener("change", handleMotionChange);
 
     return () => {
+      resizeObserver.disconnect();
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", computeAnchors);
       window.removeEventListener("pointermove", handlePointerMove);
       mediaQuery.removeEventListener("change", handleMotionChange);
     };
@@ -851,6 +940,7 @@ export default function Scene3D() {
         <DynamicRig scrollProgress={scrollProgressRef} />
         <CyberOwlCore
           scrollProgress={scrollProgressRef}
+          anchors={anchorsRef}
           mouse={mouseRef}
           reducedMotion={reducedMotionRef}
         />

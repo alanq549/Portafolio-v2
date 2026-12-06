@@ -81,7 +81,7 @@ export default function ContactSection({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="mb-10"
+        className="mb-10 max-w-2xl"
       >
         <div className="flex items-center gap-3 mb-2">
           <span className="w-1.5 h-8 rounded-full bg-[#8B5CF6] shadow-[0_0_14px_#8B5CF6]" />
@@ -89,7 +89,7 @@ export default function ContactSection({
             Contacto & Colaboración
           </h2>
         </div>
-        <p className="text-slate-300/85 text-sm sm:text-base ml-4 max-w-2xl">
+        <p className="text-slate-300/85 text-sm sm:text-base ml-4">
           Disponible para proyectos full-stack, integraciones con IA o roles de
           desarrollo donde la calidad técnica sea prioridad.
         </p>
@@ -108,7 +108,7 @@ export default function ContactSection({
             spotlightColor="rgba(139, 92, 246, 0.2)"
             borderGlowColor="rgba(0, 240, 255, 0.75)"
             className="h-full"
-            innerClassName="p-6 sm:p-8 flex flex-col justify-between gap-7 bg-[#080910]/70"
+            innerClassName="p-6 sm:p-8 flex flex-col justify-between gap-7 bg-[#060811]/62 backdrop-blur-xl"
           >
             <div className="space-y-4">
               <p className="font-mono text-xs text-[#00F0FF]">
@@ -191,8 +191,8 @@ export default function ContactSection({
           </SpotlightCard>
         </motion.div>
 
-        {/* COLUMNA DERECHA (5 cols): Canales Directos */}
-        <div className="lg:col-span-5 flex flex-col gap-4 justify-between">
+        {/* COLUMNA DERECHA (5 cols): Espacio superior despejado para el Búho 3D + Canales Directos */}
+        <div className="lg:col-span-5 flex flex-col gap-4 justify-end lg:pt-12">
           {directChannels.map((channel, idx) => {
             const Icon = channel.icon;
             return (
