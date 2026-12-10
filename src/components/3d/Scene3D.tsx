@@ -52,6 +52,7 @@ interface SceneRefs {
   scrollProgress: React.MutableRefObject<number>;
   anchors: React.MutableRefObject<ChapterAnchors>;
   mouse: React.MutableRefObject<{ x: number; y: number }>;
+  lastClickTimeRef: React.MutableRefObject<number>;
   reducedMotion: React.MutableRefObject<boolean>;
 }
 
@@ -125,16 +126,28 @@ function createCrestGeometry(side: 1 | -1): ExtrudeGeometry {
 /**
  * Búho Cibernético 3D Low-Poly / FUI con facetas de obsidiana, aristas iluminadas y mirada interactiva
  */
-function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRefs) {
+function CyberOwlCore({
+  scrollProgress,
+  anchors,
+  mouse,
+  lastClickTimeRef,
+  reducedMotion,
+}: SceneRefs) {
   const rootRef = useRef<Group>(null!);
   const bodyRef = useRef<Group>(null!);
   const headRef = useRef<Group>(null!);
+  const tailRef = useRef<Group>(null!);
+  const crestGroupRef = useRef<Group>(null!);
   const leftWingRef = useRef<Group>(null!);
   const rightWingRef = useRef<Group>(null!);
   const leftEyeRef = useRef<Group>(null!);
   const rightEyeRef = useRef<Group>(null!);
+  const leftPupilRef = useRef<Object3D>(null!);
+  const rightPupilRef = useRef<Object3D>(null!);
   const perchRingRef = useRef<Group>(null!);
   const edgeMatRef = useRef<LineBasicMaterial>(null!);
+  const prevScrollRef = useRef(0);
+  const scrollVelRef = useRef(0);
 
   const geometries = useMemo(() => {
     // 1. Torso octogonal facetado (perfil tipo torneado elegante)
@@ -274,7 +287,22 @@ function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRe
     const t = clock.getElapsedTime();
     const isDesktop = size.width >= 1024;
 
-    const idleFloat = reducedMotion.current ? 0 : Math.sin(t * 1.15) * 0.045;
+    // Velocidad de scroll suavizada e impulso al clic (sin mutar refs externos)
+    const rawScrollDelta = p - prevScrollRef.current;
+    prevScrollRef.current = p;
+    const instantVel = dt > 0 ? Math.min(Math.abs(rawScrollDelta) / dt, 2.2) : 0;
+    scrollVelRef.current = MathUtils.damp(scrollVelRef.current, instantVel, 6, dt);
+    const scrollActivity = Math.min(scrollVelRef.current * 0.75, 1);
+
+    const clickAgeSec = (performance.now() - lastClickTimeRef.current) / 1000;
+    const impulse =
+      reducedMotion.current || clickAgeSec < 0 || clickAgeSec > 1.4
+        ? 0
+        : Math.exp(-3.4 * clickAgeSec);
+
+    const idleFloat = reducedMotion.current
+      ? 0
+      : Math.sin(t * 1.15) * 0.048 + Math.sin(t * 2.3) * 0.01 + impulse * 0.09;
 
     let targetX = 0;
     let targetY = 0.85;
@@ -349,68 +377,181 @@ function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRe
     _targetScale.set(targetScaleVal, targetScaleVal, targetScaleVal);
     rootRef.current.scale.lerp(_targetScale, 1 - Math.exp(-4 * dt));
 
-    // Orientación sutil del cuerpo y seguimiento atento de la cabeza del búho
+    // Inclinación aerodinámica del cuerpo al desplazarse + balanceo orgánico
     if (bodyRef.current) {
+      const idleRoll = reducedMotion.current ? 0 : Math.sin(t * 0.85) * 0.028;
+      const pitchForward = reducedMotion.current
+        ? 0
+        : scrollActivity * 0.16 + Math.cos(t * 1.15) * 0.025;
       bodyRef.current.rotation.y = MathUtils.damp(
         bodyRef.current.rotation.y,
         baseFacing + mx * 0.18,
         3.5,
         dt
       );
+      bodyRef.current.rotation.x = MathUtils.damp(
+        bodyRef.current.rotation.x,
+        pitchForward,
+        4.5,
+        dt
+      );
       bodyRef.current.rotation.z = MathUtils.damp(
         bodyRef.current.rotation.z,
-        -mx * 0.035,
+        -mx * 0.04 + idleRoll,
         3.5,
         dt
       );
     }
 
+    // Cabeceo curioso característico de búho + seguimiento ágil del cursor
     if (headRef.current) {
+      let curiousTilt = 0;
+      let curiousTurn = 0;
+      let curiousNod = 0;
+
+      if (!reducedMotion.current) {
+        const scanCycle = t % 6.8;
+        if (scanCycle > 4.2 && scanCycle < 5.7) {
+          const s = Math.sin(((scanCycle - 4.2) / 1.5) * Math.PI);
+          curiousTilt = s * 0.17;
+          curiousTurn = s * 0.14;
+          curiousNod = -s * 0.06;
+        }
+      }
+
       headRef.current.rotation.y = MathUtils.damp(
         headRef.current.rotation.y,
-        mx * 0.38,
+        mx * 0.4 + curiousTurn,
         6,
         dt
       );
       headRef.current.rotation.x = MathUtils.damp(
         headRef.current.rotation.x,
-        -my * 0.22,
+        -my * 0.24 + curiousNod - impulse * 0.14,
         6,
         dt
       );
       headRef.current.rotation.z = MathUtils.damp(
         headRef.current.rotation.z,
-        -mx * 0.07,
+        -mx * 0.09 + curiousTilt,
         5,
         dt
       );
     }
 
-    // Respiración y leve despliegue de alas + parpadeo natural periódico
+    // Penachos de las cejas reaccionan sutilmente a la curiosidad y al clic
+    if (crestGroupRef.current && !reducedMotion.current) {
+      const scanCycle = t % 6.8;
+      const perk =
+        scanCycle > 4.2 && scanCycle < 5.7
+          ? Math.sin(((scanCycle - 4.2) / 1.5) * Math.PI) * 0.09
+          : 0;
+      crestGroupRef.current.rotation.x = MathUtils.damp(
+        crestGroupRef.current.rotation.x,
+        -0.18 - perk - impulse * 0.16,
+        7,
+        dt
+      );
+    }
+
+    // Alas: respiración viva + despliegue fluido durante el scroll y saludo al clic
     if (!reducedMotion.current) {
-      const wingBreath = Math.sin(t * 1.6) * 0.035;
+      const wingBreath = Math.sin(t * 1.55) * 0.042 + Math.sin(t * 3.1) * 0.012;
+      const flapBurst = Math.sin(impulse * Math.PI) * 0.34;
+      const targetWingSpread = 0.06 + wingBreath + scrollActivity * 0.32 + flapBurst;
+      const targetWingSweep = 0.34 + scrollActivity * 0.18 + flapBurst * 0.35;
+
       if (leftWingRef.current) {
-        leftWingRef.current.rotation.z = -0.06 - wingBreath;
+        leftWingRef.current.rotation.z = MathUtils.damp(
+          leftWingRef.current.rotation.z,
+          -targetWingSpread,
+          7,
+          dt
+        );
+        leftWingRef.current.rotation.y = MathUtils.damp(
+          leftWingRef.current.rotation.y,
+          targetWingSweep,
+          6,
+          dt
+        );
       }
       if (rightWingRef.current) {
-        rightWingRef.current.rotation.z = 0.06 + wingBreath;
-      }
-      if (perchRingRef.current) {
-        perchRingRef.current.rotation.z += dt * 0.28;
+        rightWingRef.current.rotation.z = MathUtils.damp(
+          rightWingRef.current.rotation.z,
+          targetWingSpread,
+          7,
+          dt
+        );
+        rightWingRef.current.rotation.y = MathUtils.damp(
+          rightWingRef.current.rotation.y,
+          -targetWingSweep,
+          6,
+          dt
+        );
       }
 
-      // Parpadeo breve cada ~4.6 segundos
-      const blinkCycle = t % 4.6;
-      const eyeScaleY =
-        blinkCycle > 4.44 ? Math.max(0.08, Math.abs(Math.cos((blinkCycle - 4.44) * 20))) : 1;
+      // Contrapeso vivo de la cola desfasado de la respiración
+      if (tailRef.current) {
+        const tailWave = Math.sin(t * 1.15 - 0.8) * 0.055;
+        tailRef.current.rotation.x = MathUtils.damp(
+          tailRef.current.rotation.x,
+          0.35 + tailWave - scrollActivity * 0.22,
+          5,
+          dt
+        );
+      }
+
+      // Anillo holográfico inferior con precesión suave y aceleración en vuelo
+      if (perchRingRef.current) {
+        perchRingRef.current.rotation.z += dt * (0.28 + scrollActivity * 0.95 + impulse * 1.4);
+        perchRingRef.current.rotation.x = Math.PI / 2.25 + Math.sin(t * 0.95) * 0.045;
+        perchRingRef.current.rotation.y = Math.cos(t * 0.75) * 0.04;
+      }
+
+      // Parpadeo natural (simple y ocasional doble parpadeo)
+      const blinkCycle = t % 5.4;
+      const singleBlink =
+        blinkCycle > 2.8 && blinkCycle < 2.98
+          ? Math.max(0.08, Math.abs(Math.cos(((blinkCycle - 2.8) / 0.18) * Math.PI)))
+          : 1;
+      const doubleBlinkA =
+        blinkCycle > 4.92 && blinkCycle < 5.06
+          ? Math.max(0.08, Math.abs(Math.cos(((blinkCycle - 4.92) / 0.14) * Math.PI)))
+          : 1;
+      const doubleBlinkB =
+        blinkCycle > 5.14 && blinkCycle < 5.28
+          ? Math.max(0.08, Math.abs(Math.cos(((blinkCycle - 5.14) / 0.14) * Math.PI)))
+          : 1;
+      const eyeScaleY = Math.min(singleBlink, doubleBlinkA, doubleBlinkB);
+
       if (leftEyeRef.current && rightEyeRef.current) {
         leftEyeRef.current.scale.y = MathUtils.damp(
           leftEyeRef.current.scale.y,
           eyeScaleY,
-          24,
+          26,
           dt
         );
         rightEyeRef.current.scale.y = leftEyeRef.current.scale.y;
+      }
+
+      // Seguimiento sutil de pupilas dentro de los ojos hacia el cursor
+      const pupilTargetX = mx * 0.017;
+      const pupilTargetY = my * 0.013;
+      if (leftPupilRef.current && rightPupilRef.current) {
+        leftPupilRef.current.position.x = MathUtils.damp(
+          leftPupilRef.current.position.x,
+          pupilTargetX,
+          12,
+          dt
+        );
+        leftPupilRef.current.position.y = MathUtils.damp(
+          leftPupilRef.current.position.y,
+          pupilTargetY,
+          12,
+          dt
+        );
+        rightPupilRef.current.position.x = leftPupilRef.current.position.x;
+        rightPupilRef.current.position.y = leftPupilRef.current.position.y;
       }
     }
 
@@ -485,7 +626,7 @@ function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRe
         </group>
 
         {/* PLUMAS CAUDALES (COLA) */}
-        <group position={[0, -0.68, -0.22]} rotation={[0.35, 0, 0]}>
+        <group ref={tailRef} position={[0, -0.68, -0.22]} rotation={[0.35, 0, 0]}>
           {[
             { x: -0.11, rz: -0.2, z: -0.02 },
             { x: 0, rz: 0, z: 0.01 },
@@ -557,7 +698,7 @@ function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRe
           </group>
 
           {/* PENACHOS / CEJAS ANGULARES */}
-          <group position={[0, 0.14, 0.2]} rotation={[-0.18, 0, 0]}>
+          <group ref={crestGroupRef} position={[0, 0.14, 0.2]} rotation={[-0.18, 0, 0]}>
             <mesh geometry={geometries.crestRight}>
               <meshStandardMaterial
                 color="#101528"
@@ -585,8 +726,8 @@ function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRe
 
           {/* OJOS LUMINOSOS CON PARPADEO */}
           {[
-            { ref: leftEyeRef, x: -0.17 },
-            { ref: rightEyeRef, x: 0.17 },
+            { ref: leftEyeRef, pupilRef: leftPupilRef, x: -0.17 },
+            { ref: rightEyeRef, pupilRef: rightPupilRef, x: 0.17 },
           ].map((eye, idx) => (
             <group key={idx} ref={eye.ref} position={[eye.x, 0.06, 0.41]}>
               {/* Marco octagonal oscuro */}
@@ -604,8 +745,12 @@ function CyberOwlCore({ scrollProgress, anchors, mouse, reducedMotion }: SceneRe
                   toneMapped={false}
                 />
               </mesh>
-              {/* Pupila luminosa */}
-              <mesh position={[0, 0, 0.024]} scale={[0.046, 0.046, 0.02]}>
+              {/* Pupila luminosa con seguimiento sutil */}
+              <mesh
+                ref={eye.pupilRef}
+                position={[0, 0, 0.024]}
+                scale={[0.046, 0.046, 0.02]}
+              >
                 <octahedronGeometry args={[1, 0]} />
                 <meshStandardMaterial
                   color="#E0F2FE"
@@ -868,6 +1013,7 @@ export default function Scene3D() {
     contact: 0.9,
   });
   const mouseRef = useRef({ x: 0, y: 0 });
+  const lastClickTimeRef = useRef(-10000);
   const reducedMotionRef = useRef(false);
 
   useEffect(() => {
@@ -911,6 +1057,11 @@ export default function Scene3D() {
       mouseRef.current.y = -((e.clientY / window.innerHeight) * 2 - 1);
     };
 
+    const handlePointerDown = () => {
+      if (reducedMotionRef.current) return;
+      lastClickTimeRef.current = performance.now();
+    };
+
     computeAnchors();
     handleScroll();
 
@@ -923,6 +1074,7 @@ export default function Scene3D() {
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", computeAnchors, { passive: true });
     window.addEventListener("pointermove", handlePointerMove, { passive: true });
+    window.addEventListener("pointerdown", handlePointerDown, { passive: true });
     mediaQuery.addEventListener("change", handleMotionChange);
 
     return () => {
@@ -930,6 +1082,7 @@ export default function Scene3D() {
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", computeAnchors);
       window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerdown", handlePointerDown);
       mediaQuery.removeEventListener("change", handleMotionChange);
     };
   }, []);
@@ -942,6 +1095,7 @@ export default function Scene3D() {
           scrollProgress={scrollProgressRef}
           anchors={anchorsRef}
           mouse={mouseRef}
+          lastClickTimeRef={lastClickTimeRef}
           reducedMotion={reducedMotionRef}
         />
         <NeuralConstellation
