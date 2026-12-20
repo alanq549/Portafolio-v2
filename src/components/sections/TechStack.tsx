@@ -8,10 +8,11 @@ import {
   Database,
   Layers,
   Server,
+  Smartphone,
 } from "lucide-react";
 import SpotlightCard from "../ui/SpotlightCard";
 
-type StackCategory = "all" | "frontend" | "backend" | "cloud";
+type StackCategory = "all" | "frontend" | "mobile" | "backend" | "cloud";
 
 interface StackMetric {
   value: string;
@@ -33,14 +34,14 @@ interface StackCardData {
 
 const realPortfolioMetrics: StackMetric[] = [
   {
-    value: "04",
-    label: "Sistemas en Producción",
-    context: "Autolavado, Consultorio, Crypto y LexiWeb",
+    value: "05",
+    label: "Proyectos Desarrollados",
+    context: "Web Full-Stack, FinTech, LegalTech y Android",
   },
   {
-    value: "14+",
+    value: "18+",
     label: "Tecnologías Activas",
-    context: "Frontend, Backend, Datos y Orquestación",
+    context: "Frontend, Mobile Nativo, Backend y Cloud",
   },
   {
     value: "03",
@@ -50,7 +51,7 @@ const realPortfolioMetrics: StackMetric[] = [
   {
     value: "100%",
     label: "Enfoque Full-Stack",
-    context: "Desde interfaz 3D hasta contenedores Docker",
+    context: "Web 3D, APIs resilientes y apps Offline-First",
   },
 ];
 
@@ -96,9 +97,9 @@ const stackItems: StackCardData[] = [
     category: "backend",
     title: "Bases de Datos & Sincronización",
     summary:
-      "Modelado relacional, ORM con tipado seguro y estrategias híbridas entre entornos locales y bases administradas en la nube.",
-    tools: ["PostgreSQL", "MySQL", "AWS Aurora", "SQL Server", "Prisma"],
-    appliedIn: ["Autolavado POS", "Consultorio Clínico"],
+      "Modelado relacional, ORM con tipado seguro y estrategias híbridas entre SQLite/Room en dispositivo y bases administradas en la nube.",
+    tools: ["PostgreSQL", "MySQL", "Room / SQLite", "AWS Aurora", "Prisma"],
+    appliedIn: ["Autolavado POS", "Consultorio Clínico", "RoutineOS App"],
     accentColor: "#10B981",
     borderGlow: "rgba(16, 185, 129, 0.7)",
     icon: Database,
@@ -127,11 +128,33 @@ const stackItems: StackCardData[] = [
     borderGlow: "rgba(236, 72, 153, 0.7)",
     icon: Cloud,
   },
+  {
+    id: "mob-android",
+    category: "mobile",
+    title: "Android Nativo & Arquitectura Offline-First",
+    summary:
+      "Aplicaciones nativas en Kotlin con Clean Architecture + MVVM, UI declarativa en Jetpack Compose, alarmas en segundo plano y persistencia local estructurada.",
+    tools: [
+      "Kotlin 2.2",
+      "Jetpack Compose",
+      "Material 3",
+      "Room v12",
+      "Hilt",
+      "WorkManager",
+      "DataStore",
+      "Vico",
+    ],
+    appliedIn: ["RoutineOS App"],
+    accentColor: "#22D3EE",
+    borderGlow: "rgba(34, 211, 238, 0.75)",
+    icon: Smartphone,
+  },
 ];
 
 const categoryFilters: Array<{ id: StackCategory; label: string }> = [
   { id: "all", label: "Todas las áreas" },
   { id: "frontend", label: "Frontend & 3D" },
+  { id: "mobile", label: "Mobile Android" },
   { id: "backend", label: "Backend & Datos" },
   { id: "cloud", label: "Cloud & Linux" },
 ];
@@ -262,6 +285,8 @@ const TechStack: React.FC = () => {
         <AnimatePresence mode="popLayout">
           {visibleItems.map((item, idx) => {
             const Icon = item.icon;
+            const spanFullOnAll =
+              selectedCategory === "all" && item.id === "mob-android";
             return (
               <motion.div
                 key={item.id}
@@ -281,6 +306,7 @@ const TechStack: React.FC = () => {
                   delay: shouldReduceMotion ? 0 : idx * 0.04,
                   ease: [0.16, 1, 0.3, 1],
                 }}
+                className={spanFullOnAll ? "md:col-span-2 lg:col-span-3" : ""}
               >
                 <SpotlightCard
                   spotlightColor={`${item.accentColor}1c`}

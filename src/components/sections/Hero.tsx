@@ -235,9 +235,9 @@ const Hero: React.FC<HeroProps> = ({
                     despliegue en contenedores Linux.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-slate-400 pt-2 border-t border-white/[0.06]">
-                    <span>4 Sistemas en vivo</span>
+                    <span>5 Proyectos</span>
                     <span aria-hidden="true">·</span>
-                    <span>React · Node.js · AWS · Docker</span>
+                    <span>React · Node.js · Kotlin · Docker</span>
                   </div>
                 </motion.div>
               )}

@@ -72,17 +72,22 @@ export default function CommandPalette({
 
     const projectCommands: CommandItem[] = projectsData.map((project) => ({
       id: `proj-${project.id}`,
-      group: "Proyectos en Producción",
+      group: "Proyectos",
       label: project.title,
       hint: project.category,
       icon: <FolderGit2 size={15} style={{ color: project.accent.primary }} />,
       action: () => {
         onClose();
-        const link = document.createElement("a");
-        link.href = project.link;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.click();
+        const targetUrl = project.link || project.apkUrl || project.repoUrl;
+        if (targetUrl) {
+          const link = document.createElement("a");
+          link.href = targetUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.click();
+        } else {
+          document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+        }
       },
     }));
 

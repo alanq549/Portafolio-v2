@@ -31,6 +31,8 @@ export interface Project {
   title: string;
   shortTitle: string;
   category: string;
+  platform?: "web" | "android";
+  statusTag?: string;
   role: string;
   deploy: string;
   description: string;
@@ -40,6 +42,9 @@ export interface Project {
   highlights: string[];
   features: string[];
   link: string;
+  linkLabel?: string;
+  repoUrl?: string;
+  apkUrl?: string;
   accent: ProjectAccent;
   orbitalNodes: OrbitalNodeData[];
 }
@@ -47,6 +52,136 @@ export interface Project {
 export const projectsData: Project[] = [
   {
     id: 1,
+    slug: "consultorio.tsx",
+    title: "Consultorio Multidisciplinario",
+    shortTitle: "Consultorio Clínico",
+    category: "En Migración · develop",
+    platform: "web",
+    statusTag: "En migración · rama develop",
+    role: "Sistema Clínico Multi-Rol",
+    deploy: "Rama develop (GitHub) · Demo v1 en Render",
+    description:
+      "Plataforma médica multi-especialidad actualmente en migración activa (rama develop), con reserva de citas, agenda para profesionales, reseñas y control administrativo por roles.",
+    longDesc:
+      "Actualmente en proceso de migración activa dentro de la rama develop en GitHub. La plataforma permite agendar citas con profesionales de distintas especialidades, gestionar agendas, servicios y reseñas para clientes registrados u ocasionales, e incluye un panel administrativo por roles (cliente, médico y admin). El enlace en Render corresponde a la versión previa desplegada como referencia mientras avanza la nueva arquitectura en develop.",
+    image: "/img/consultorio.png",
+    tags: ["React", "Node.js", "Docker", "MySQL", "PostgreSQL", "Prisma"],
+    highlights: [
+      "Migración Activa (develop)",
+      "Agenda Multi-Especialidad",
+      "Control de 3 Roles",
+    ],
+    features: [
+      "Proyecto actualmente en migración activa dentro de la rama develop en GitHub.",
+      "Sistema de autenticación con tres roles: cliente, profesional y administrador.",
+      "Reserva de citas para clientes registrados y ocasionales.",
+      "Gestión de agenda para profesionales con soporte de reseñas y alertas.",
+      "Notificaciones contextuales reutilizables compartidas entre todos los módulos.",
+      "Base de datos híbrida: MySQL local (desarrollo) y PostgreSQL en la nube (producción).",
+    ],
+    link: "https://app-consultorios-1.onrender.com/home",
+    linkLabel: "Demo v1 (Render)",
+    repoUrl: "https://github.com/alanq549/App-Consultorios/tree/develop",
+    accent: {
+      primary: "#10B981",
+      secondary: "#06B6D4",
+      glow: "rgba(16, 185, 129, 0.24)",
+      badgeBg: "rgba(16, 185, 129, 0.12)",
+      gradientClass: "from-[#059669] to-[#0891B2]",
+    },
+    orbitalNodes: [
+      {
+        id: "con-citas",
+        category: "frontend",
+        label: "PACIENTES",
+        title: "Reserva de Citas",
+        tech: "Registrados & Ocasionales",
+        detail:
+          "Flujo ágil para agendar consultas médicas por especialidad sin fricción.",
+        color: "#06B6D4",
+        connections: [1, 6, 7],
+      },
+      {
+        id: "con-agenda",
+        category: "analytics",
+        label: "PROFESIONALES",
+        title: "Agenda & Reseñas",
+        tech: "Gestión de Servicios",
+        detail:
+          "Administración de horarios, catálogo de servicios clínicos y valoraciones de pacientes.",
+        color: "#10B981",
+        connections: [0, 2, 4],
+      },
+      {
+        id: "con-esp",
+        category: "frontend",
+        label: "COBERTURA",
+        title: "Multi-Especialidad",
+        tech: "Directorio Clínico",
+        detail:
+          "Organización de múltiples áreas médicas y profesionales disponibles dentro de la misma plataforma.",
+        color: "#38BDF8",
+        connections: [1, 3],
+      },
+      {
+        id: "con-db",
+        category: "database",
+        label: "PERSISTENCIA",
+        title: "Prisma · PostgreSQL",
+        tech: "MySQL Dev / PG Cloud",
+        detail:
+          "Esquema relacional híbrido con MySQL en desarrollo y PostgreSQL en producción.",
+        color: "#3B82F6",
+        connections: [2, 4, 5],
+      },
+      {
+        id: "con-alert",
+        category: "integration",
+        label: "COMUNICACIÓN",
+        title: "Alertas Reutilizables",
+        tech: "Notificaciones por Rol",
+        detail:
+          "Sistema contextual de avisos y confirmaciones compartido entre todos los módulos.",
+        color: "#8B5CF6",
+        connections: [1, 3, 5],
+      },
+      {
+        id: "con-dep",
+        category: "deploy",
+        label: "MIGRACIÓN & DEPLOY",
+        title: "Rama develop + Render",
+        tech: "Migración Activa",
+        detail:
+          "Plataforma actualmente en migración activa dentro de la rama develop en GitHub, con despliegue base previo en Render.",
+        color: "#EC4899",
+        connections: [3, 4, 6],
+      },
+      {
+        id: "con-rbac",
+        category: "security",
+        label: "AUTENTICACIÓN",
+        title: "3 Roles RBAC",
+        tech: "Cliente · Médico · Admin",
+        detail:
+          "Control de acceso y vistas dedicadas para cada perfil dentro del consultorio.",
+        color: "#F59E0B",
+        connections: [0, 5, 7],
+      },
+      {
+        id: "con-admin",
+        category: "security",
+        label: "GOBERNANZA",
+        title: "Panel Administrativo",
+        tech: "Control Integral",
+        detail:
+          "Supervisión centralizada de usuarios, especialidades, citas y estado general del consultorio.",
+        color: "#00F0FF",
+        connections: [0, 6],
+      },
+    ],
+  },
+  {
+    id: 2,
     slug: "autolavado.tsx",
     title: "Sistema de Gestión para Autolavado",
     shortTitle: "Autolavado POS",
@@ -91,7 +226,7 @@ export const projectsData: Project[] = [
         detail:
           "Panel administrativo tipado para gestionar clientes, órdenes activas e inventario en tiempo real.",
         color: "#00F0FF",
-        connections: [1, 3],
+        connections: [1, 6, 7],
       },
       {
         id: "auto-fin",
@@ -102,7 +237,18 @@ export const projectsData: Project[] = [
         detail:
           "Generación automatizada de informes financieros y balance operativo por turno.",
         color: "#38BDF8",
-        connections: [0, 2],
+        connections: [0, 2, 4],
+      },
+      {
+        id: "auto-inv",
+        category: "database",
+        label: "INVENTARIO",
+        title: "Stock e Insumos",
+        tech: "Control en Vivo",
+        detail:
+          "Seguimiento continuo de existencias, insumos operativos y movimientos registrados en sucursal.",
+        color: "#10B981",
+        connections: [1, 3],
       },
       {
         id: "auto-db",
@@ -113,18 +259,7 @@ export const projectsData: Project[] = [
         detail:
           "Sincronización bidireccional entre MySQL local y AWS Aurora en la nube.",
         color: "#A855F7",
-        connections: [1, 4],
-      },
-      {
-        id: "auto-sec",
-        category: "security",
-        label: "SEGURIDAD",
-        title: "TLS & Políticas IAM",
-        tech: "Hardening Cloud",
-        detail:
-          "Cifrado con certificados TLS y control granular de permisos mediante AWS IAM.",
-        color: "#F59E0B",
-        connections: [0, 4],
+        connections: [2, 4, 5],
       },
       {
         id: "auto-api",
@@ -135,7 +270,7 @@ export const projectsData: Project[] = [
         detail:
           "Servidor Node.js detrás de proxy inverso Nginx para enrutamiento y rendimiento.",
         color: "#3B82F6",
-        connections: [2, 3, 5],
+        connections: [1, 3, 5],
       },
       {
         id: "auto-dep",
@@ -146,115 +281,174 @@ export const projectsData: Project[] = [
         detail:
           "Arquitectura contenerizada con Docker desplegada en EC2 con integración continua desde GitHub.",
         color: "#D946EF",
-        connections: [4],
-      },
-    ],
-  },
-  {
-    id: 2,
-    slug: "consultorio.tsx",
-    title: "Consultorio Multidisciplinario",
-    shortTitle: "Consultorio Clínico",
-    category: "Plataforma Multi-Rol",
-    role: "Sistema Clínico & Agenda",
-    deploy: "Render · Cloud DB",
-    description:
-      "Plataforma médica multi-especialidad con reserva de citas para clientes, gestión de agenda clínica, reseñas verificadas y panel administrativo por roles.",
-    longDesc:
-      "La plataforma permite que los clientes agenden citas con profesionales de distintas especialidades. Los profesionales pueden gestionar su agenda, servicios, reseñas y atender a clientes registrados u ocasionales. También incluye un panel para administradores con control completo del sistema. El despliegue está en Render como proyecto académico; para acceder al panel administrativo o probar distintos perfiles, se deben solicitar credenciales.",
-    image: "/img/consultorio.png",
-    tags: ["React", "Node.js", "Docker", "MySQL", "PostgreSQL", "Prisma"],
-    highlights: [
-      "Agenda Multi-Especialidad",
-      "Control de 3 Roles",
-      "Alertas Contextuales",
-    ],
-    features: [
-      "Sistema de autenticación con roles: cliente, profesional y administrador.",
-      "Reserva de citas para clientes registrados y ocasionales.",
-      "Gestión de agenda para profesionales con soporte de reseñas y alertas.",
-      "Notificaciones contextuales reutilizables para todos los roles.",
-      "Base de datos híbrida: MySQL local (desarrollo) y PostgreSQL en la nube (producción).",
-    ],
-    link: "https://app-consultorios-1.onrender.com/home",
-    accent: {
-      primary: "#10B981",
-      secondary: "#06B6D4",
-      glow: "rgba(16, 185, 129, 0.24)",
-      badgeBg: "rgba(16, 185, 129, 0.12)",
-      gradientClass: "from-[#059669] to-[#0891B2]",
-    },
-    orbitalNodes: [
-      {
-        id: "con-citas",
-        category: "frontend",
-        label: "PACIENTES",
-        title: "Reserva de Citas",
-        tech: "Registrados & Ocasionales",
-        detail:
-          "Flujo ágil para agendar consultas médicas por especialidad sin fricción.",
-        color: "#06B6D4",
-        connections: [1, 3],
+        connections: [3, 4, 6],
       },
       {
-        id: "con-agenda",
-        category: "analytics",
-        label: "PROFESIONALES",
-        title: "Agenda & Reseñas",
-        tech: "Gestión de Servicios",
-        detail:
-          "Administración de horarios, catálogo de servicios clínicos y valoraciones de pacientes.",
-        color: "#10B981",
-        connections: [0, 2],
-      },
-      {
-        id: "con-db",
-        category: "database",
-        label: "PERSISTENCIA",
-        title: "Prisma · PostgreSQL",
-        tech: "MySQL Dev / PG Cloud",
-        detail:
-          "Esquema relacional híbrido con MySQL en desarrollo y PostgreSQL en producción.",
-        color: "#3B82F6",
-        connections: [1, 4],
-      },
-      {
-        id: "con-rbac",
+        id: "auto-sec",
         category: "security",
-        label: "AUTENTICACIÓN",
-        title: "3 Roles RBAC",
-        tech: "Cliente · Médico · Admin",
+        label: "SEGURIDAD",
+        title: "TLS & Políticas IAM",
+        tech: "Hardening Cloud",
         detail:
-          "Control de acceso y vistas dedicadas para cada perfil dentro del consultorio.",
+          "Cifrado con certificados TLS y control granular de permisos mediante AWS IAM.",
         color: "#F59E0B",
-        connections: [0, 4],
+        connections: [0, 5, 7],
       },
       {
-        id: "con-alert",
-        category: "integration",
-        label: "COMUNICACIÓN",
-        title: "Alertas Reutilizables",
-        tech: "Notificaciones por Rol",
+        id: "auto-rbac",
+        category: "security",
+        label: "ROLES Y ACCESO",
+        title: "Clientes & Admin",
+        tech: "Sesión Protegida",
         detail:
-          "Sistema contextual de avisos y confirmaciones compartido entre todos los módulos.",
-        color: "#8B5CF6",
-        connections: [2, 3, 5],
-      },
-      {
-        id: "con-dep",
-        category: "deploy",
-        label: "DESPLIEGUE",
-        title: "Docker + Render",
-        tech: "Node.js Runtime",
-        detail:
-          "Servicios contenerizados y publicados en la nube listos para pruebas multiusuario.",
+          "Módulos diferenciados para operación diaria de clientes y gestión administrativa con credenciales.",
         color: "#EC4899",
-        connections: [4],
+        connections: [0, 6],
       },
     ],
   },
   {
     id: 3,
+    slug: "routine-os.kt",
+    title: "RoutineOS — Gestor de Rutinas Android",
+    shortTitle: "RoutineOS App",
+    category: "Android · Offline-First",
+    platform: "android",
+    statusTag: "v1.0.0 · APK Disponible",
+    role: "Arquitectura Mobile & Motor Local",
+    deploy: "APK Android v1.0.0 · minSdk 26 / targetSdk 36",
+    description:
+      "Aplicación Android Offline-First para diseñar rutinas personales jerárquicas, organizar la agenda semanal, registrar métricas al completar pasos y disparar alarmas o check-ins diarios.",
+    longDesc:
+      "RoutineOS separa la definición estructural de los hábitos de su ejecución diaria en cuatro espacios principales: Hoy, Agenda, Catálogo y Métricas/Cuenta. Toda la persistencia de rutinas, pasos anidados, instancias diarias, notas y métricas se almacena localmente en SQLite mediante Room v12 y DataStore Preferences. Integra autenticación contra backend en Render, Google Sign-In con Credential Manager y proyección de eventos del calendario del dispositivo; el esquema v12 incluye campos preparatorios para sincronización remota bidireccional aún por implementar.",
+    image: "/assets/aistudio/image_db051a87.png",
+    tags: [
+      "Kotlin 2.2",
+      "Jetpack Compose",
+      "Material 3",
+      "Room v12",
+      "Hilt",
+      "WorkManager",
+      "DataStore",
+      "Vico",
+    ],
+    highlights: [
+      "Arquitectura Offline-First",
+      "Árbol Jerárquico de Rutinas",
+      "Alarmas & Check-ins",
+    ],
+    features: [
+      "Panel Hoy (Today) con línea de tiempo jerárquica, tarjeta de próxima actividad y detección de empalmes.",
+      "Agenda semanal (Planning) con simulación previa de conflictos, gestión de excepciones y Backlog sin fecha.",
+      "Catálogo por Sistemas de Vida (Salud, Carrera, Personal) con pasos/sub-pasos anidados y reglas de horario.",
+      "Persistencia local en dispositivo con Room v12 (SQLite) y preferencias reactivas en DataStore.",
+      "Alarmas puntuales con AlarmManager / AlarmRingingActivity y check-ins diarios (08:30, 14:00, 21:00) vía WorkManager.",
+      "Métricas de cumplimiento, horas planificadas vs ejecutadas y gráficas históricas con Vico + efecto Haze.",
+      "Autenticación en Render + Google Credential Manager y proyección de Google Calendar mediante CalendarContract.",
+    ],
+    link: "",
+    apkUrl:
+      "https://github.com/alanq549/RoutineOS_IASTUDIO/releases/download/v1.0.0/app-release.apk",
+    accent: {
+      primary: "#22D3EE",
+      secondary: "#10B981",
+      glow: "rgba(16, 185, 129, 0.28)",
+      badgeBg: "rgba(34, 211, 238, 0.12)",
+      gradientClass: "from-[#0EA5E9] to-[#10B981]",
+    },
+    orbitalNodes: [
+      {
+        id: "ros-today",
+        category: "frontend",
+        label: "HOY (TODAY)",
+        title: "Timeline Jerárquico",
+        tech: "Compose + UseCases",
+        detail:
+          "Panel de ejecución diaria con progreso sobre hojas ejecutables, detección de solapamientos y captura rápida de métricas.",
+        color: "#22D3EE",
+        connections: [1, 6, 7],
+      },
+      {
+        id: "ros-planning",
+        category: "analytics",
+        label: "AGENDA (PLANNING)",
+        title: "Vista Semanal & Backlog",
+        tech: "Detección de Conflictos",
+        detail:
+          "Reorganización de bloques con simulación previa de choques de horario, excepciones del día y backlog de pendientes.",
+        color: "#10B981",
+        connections: [0, 2, 4],
+      },
+      {
+        id: "ros-catalog",
+        category: "frontend",
+        label: "CATÁLOGO",
+        title: "Sistemas de Vida",
+        tech: "Árbol de Rutinas",
+        detail:
+          "Creación de sistemas (Salud, Carrera, Personal), pasos/sub-pasos anidados, frecuencia y esquemas de metadatos.",
+        color: "#38BDF8",
+        connections: [1, 3],
+      },
+      {
+        id: "ros-room",
+        category: "database",
+        label: "OFFLINE-FIRST",
+        title: "Room v12 & DataStore",
+        tech: "SQLite en Dispositivo",
+        detail:
+          "Persistencia local de rutinas, instancias y métricas; esquema v12 preparado con campos base para futura sincronización remota.",
+        color: "#A855F7",
+        connections: [2, 4, 5],
+      },
+      {
+        id: "ros-stats",
+        category: "analytics",
+        label: "MÉTRICAS (STATS)",
+        title: "Gráficas Vico & KPIs",
+        tech: "Día · Semana · Mes · Año",
+        detail:
+          "Análisis de cumplimiento, días activos, horas planificadas vs ejecutadas y evolución de métricas numéricas.",
+        color: "#3B82F6",
+        connections: [1, 3, 5],
+      },
+      {
+        id: "ros-alarms",
+        category: "integration",
+        label: "SEGUNDO PLANO",
+        title: "AlarmManager & Work",
+        tech: "Check-ins Diarios",
+        detail:
+          "Alarmas puntuales con pantalla dedicada y recordatorios programados (08:30, 14:00, 21:00) orquestados con WorkManager.",
+        color: "#F59E0B",
+        connections: [3, 4, 6],
+      },
+      {
+        id: "ros-auth",
+        category: "security",
+        label: "CUENTA & CALENDAR",
+        title: "Credential Manager",
+        tech: "Auth + CalendarContract",
+        detail:
+          "Login/registro en Render, Google Sign-In nativo y proyección de eventos del calendario del dispositivo.",
+        color: "#EC4899",
+        connections: [0, 5, 7],
+      },
+      {
+        id: "ros-arch",
+        category: "deploy",
+        label: "ARQUITECTURA",
+        title: "Clean + MVVM + Hilt",
+        tech: "Kotlin 2.2 · Material 3",
+        detail:
+          "Compilación Android moderna edge-to-edge con Jetpack Compose, desenfoque Haze, tipografía local y KSP.",
+        color: "#00F0FF",
+        connections: [0, 6],
+      },
+    ],
+  },
+  {
+    id: 4,
     slug: "crypto-dashboard.tsx",
     title: "Crypto Dashboard",
     shortTitle: "Crypto Analytics",
@@ -297,7 +491,7 @@ export const projectsData: Project[] = [
         detail:
           "Animaciones de entrada y microinteracciones inmersivas impulsadas por GSAP.",
         color: "#00F0FF",
-        connections: [1, 3],
+        connections: [1, 6, 7],
       },
       {
         id: "cry-btc",
@@ -308,29 +502,29 @@ export const projectsData: Project[] = [
         detail:
           "Gráficas interactivas con tooltips para analizar variación porcentual en tiempo real.",
         color: "#3B82F6",
-        connections: [0, 2],
+        connections: [0, 2, 4],
+      },
+      {
+        id: "cry-kpi",
+        category: "analytics",
+        label: "MÉTRICAS",
+        title: "Mercado en Vivo",
+        tech: "Precios & Tendencias",
+        detail:
+          "Seguimiento comparativo de cotizaciones y comportamiento diario de los activos principales.",
+        color: "#38BDF8",
+        connections: [1, 3],
       },
       {
         id: "cry-api",
         category: "integration",
         label: "FEED EN VIVO",
         title: "API Criptomonedas",
-        tech: "Precios & Mercado",
+        tech: "Datos Externos",
         detail:
           "Consumo dinámico de cotizaciones de las criptomonedas principales desde API externa.",
         color: "#10B981",
-        connections: [1, 4],
-      },
-      {
-        id: "cry-theme",
-        category: "security",
-        label: "EXPERIENCIA UI",
-        title: "Modo Claro / Oscuro",
-        tech: "Tema Configurable",
-        detail:
-          "Cambio instantáneo de paleta visual adaptado para lectura prolongada de métricas.",
-        color: "#F59E0B",
-        connections: [0, 4],
+        connections: [2, 4, 5],
       },
       {
         id: "cry-react",
@@ -341,7 +535,7 @@ export const projectsData: Project[] = [
         detail:
           "Arquitectura modular en React para refresco rápido de tarjetas y series de datos.",
         color: "#8B5CF6",
-        connections: [2, 3, 5],
+        connections: [1, 3, 5],
       },
       {
         id: "cry-dep",
@@ -352,12 +546,34 @@ export const projectsData: Project[] = [
         detail:
           "Despliegue continuo con entrega instantánea en red global edge.",
         color: "#D946EF",
-        connections: [4],
+        connections: [3, 4, 6],
+      },
+      {
+        id: "cry-theme",
+        category: "security",
+        label: "EXPERIENCIA UI",
+        title: "Modo Claro / Oscuro",
+        tech: "Tema Configurable",
+        detail:
+          "Cambio instantáneo de paleta visual adaptado para lectura prolongada de métricas.",
+        color: "#F59E0B",
+        connections: [0, 5, 7],
+      },
+      {
+        id: "cry-fx",
+        category: "frontend",
+        label: "INTERACCIÓN",
+        title: "Efectos Visuales",
+        tech: "UI Inmersiva",
+        detail:
+          "Transiciones cuidadas entre vistas y tarjetas para mantener fluidez en cada cambio de datos.",
+        color: "#EC4899",
+        connections: [0, 6],
       },
     ],
   },
   {
-    id: 4,
+    id: 5,
     slug: "lexiweb.tsx",
     title: "Sitio Web LexiWeb",
     shortTitle: "LexiWeb IA",
@@ -398,7 +614,7 @@ export const projectsData: Project[] = [
         detail:
           "Localización práctica de leyes, artículos y disposiciones legales desde el navegador.",
         color: "#10B981",
-        connections: [1, 3],
+        connections: [1, 6, 7],
       },
       {
         id: "lex-ia",
@@ -409,29 +625,7 @@ export const projectsData: Project[] = [
         detail:
           "Asistencia enfocada en traducir lenguaje jurídico denso a puntos claros y accionables.",
         color: "#6366F1",
-        connections: [0, 2],
-      },
-      {
-        id: "lex-js",
-        category: "frontend",
-        label: "LÓGICA WEB",
-        title: "JavaScript Nativo",
-        tech: "HTML5 + CSS3",
-        detail:
-          "Interfaz ligera y responsiva sin sobrecarga de frameworks pesados.",
-        color: "#F59E0B",
-        connections: [1, 4],
-      },
-      {
-        id: "lex-ux",
-        category: "security",
-        label: "USABILIDAD",
-        title: "Lectura Limpia",
-        tech: "Navegación Práctica",
-        detail:
-          "Jerarquía visual diseñada para facilitar el estudio y revisión de documentos legales.",
-        color: "#38BDF8",
-        connections: [0, 4],
+        connections: [0, 2, 4],
       },
       {
         id: "lex-view",
@@ -442,7 +636,29 @@ export const projectsData: Project[] = [
         detail:
           "Organización clara de secciones legales para saltar rápidamente entre apartados.",
         color: "#A855F7",
-        connections: [2, 3, 5],
+        connections: [1, 3],
+      },
+      {
+        id: "lex-js",
+        category: "frontend",
+        label: "LÓGICA WEB",
+        title: "JavaScript Nativo",
+        tech: "HTML5 + CSS3",
+        detail:
+          "Interfaz ligera y responsiva sin sobrecarga de frameworks pesados.",
+        color: "#F59E0B",
+        connections: [2, 4, 5],
+      },
+      {
+        id: "lex-speed",
+        category: "analytics",
+        label: "RENDIMIENTO",
+        title: "Carga Ligera",
+        tech: "Web Estándar",
+        detail:
+          "Ejecución directa en el navegador sin dependencias complejas para respuestas inmediatas.",
+        color: "#00F0FF",
+        connections: [1, 3, 5],
       },
       {
         id: "lex-dep",
@@ -453,7 +669,29 @@ export const projectsData: Project[] = [
         detail:
           "Despliegue estático directo con carga inmediata y alta disponibilidad.",
         color: "#D946EF",
-        connections: [4],
+        connections: [3, 4, 6],
+      },
+      {
+        id: "lex-ux",
+        category: "security",
+        label: "USABILIDAD",
+        title: "Lectura Limpia",
+        tech: "Navegación Práctica",
+        detail:
+          "Jerarquía visual diseñada para facilitar el estudio y revisión de documentos legales.",
+        color: "#38BDF8",
+        connections: [0, 5, 7],
+      },
+      {
+        id: "lex-nav",
+        category: "frontend",
+        label: "ACCESO",
+        title: "Flujo Directo",
+        tech: "Experiencia Ágil",
+        detail:
+          "Recorrido simplificado para encontrar disposiciones y revisarlas en pocos clics.",
+        color: "#EC4899",
+        connections: [0, 6],
       },
     ],
   },
